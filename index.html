@@ -45,16 +45,12 @@ dialog form{display:grid;gap:10px}dialog h2{margin:0}
 <div class="stripe"></div>
 <header>
 <h1>Next KS3 Tracker</h1>
-<p class="mut">Seguimiento de anuncios del ZX Spectrum Next KS3 en Wallapop. La lista se actualiza cada día desde el repositorio; tus marcas (reservado, vendido, retirado) se guardan en este navegador.</p>
+<p class="mut">Seguimiento de anuncios del ZX Spectrum Next KS3 en Wallapop. La lista se actualiza cada día. Solo lectura.</p>
 <p class="mut" id="upd"></p>
 </header>
 <main>
 <div class="row">
-<button class="pri" id="add">Añadir anuncio</button>
 <a class="btn" href="https://es.wallapop.com/search?keywords=next%20ks3" target="_blank" rel="noopener">Abrir Wallapop</a>
-<button id="exp">Exportar copia</button>
-<button id="imp">Importar</button>
-<input type="file" id="file" accept=".json,application/json" hidden>
 </div>
 <section class="stats" id="stats" aria-label="Resumen"></section>
 <h2>Anuncios</h2>
@@ -67,17 +63,6 @@ dialog form{display:grid;gap:10px}dialog h2{margin:0}
 <ul id="log"></ul>
 </main>
 
-<dialog id="dlg"><form id="form">
-<h2 id="dt">Añadir anuncio</h2>
-<label>Título<input name="title" required maxlength="150"></label>
-<label>Precio (€)<input name="price" required inputmode="decimal" placeholder="850"></label>
-<label>Vendedor<input name="seller" maxlength="80"></label>
-<label>Ciudad<input name="city" maxlength="80"></label>
-<label>Enlace<input name="url" type="url" placeholder="https://es.wallapop.com/item/…"></label>
-<label>Notas<input name="notes" maxlength="300" placeholder="Precintado, magenta, accelerated…"></label>
-<p class="bad" id="err" role="alert" hidden></p>
-<div class="row"><button class="pri">Guardar</button><button type="button" id="cancel">Cancelar</button></div>
-</form></dialog>
 <div id="msg" role="status" hidden></div>
 
 <script>
@@ -151,40 +136,12 @@ function render(){
     if(active(i)&&on.length>=4&&i.price<=med*.85)tag('Posible ganga','ok');
     const lp=i.events.filter(e=>e.k==='price').at(-1);if(lp)tag(evText(lp),evCls(lp));
     const g=chart(i);if(g)c.append(g);
-    const r=el('div','row'),b=(t,fn)=>{const x=el('button','',t);x.onclick=fn;r.append(x)};
-    b('Editar o cambiar precio',()=>open(i));
-    if(active(i)){b(i.status==='reserved'?'Quitar reserva':'Reservado',()=>{setStatus(i,i.status==='reserved'?'live':'reserved');save()});
-      b('Vendido',()=>{setStatus(i,'sold');save()});b('Retirado',()=>{setStatus(i,'gone');save()})}
-    else b('Volver a la venta',()=>{setStatus(i,'live');save()});
-    b('Borrar',()=>{if(confirm(`¿Borrar «${i.title}» y su historial?`)){items=items.filter(x=>x!==i);save()}});
-    c.append(r);return c}));
+    return c}));
   if(!L.length)$('list').append(el('p','mut',items.length?'No hay anuncios en este filtro.':'Aún no hay anuncios. Añade el primero o importa un archivo.'));
   const ev=items.flatMap(i=>i.events.map(e=>({...e,i}))).sort((a,b)=>b.t-a.t).slice(0,60);
   $('log').replaceChildren(...ev.map(e=>{const l=el('li','ev');l.append(el('b',evCls(e),evText(e)),` · ${e.i.title} `,el('span','mut',fecha(e.t)));return l}));
   if(!ev.length)$('log').append(el('li','mut','Sin cambios todavía.'))}
-function open(i){editing=i||null;const f=$('form');f.reset();$('err').hidden=true;$('dt').textContent=i?'Editar anuncio':'Añadir anuncio';
-  if(i){for(const k of['title','seller','city','url','notes'])f.elements[k].value=i[k];f.elements.price.value=String(i.price).replace('.',',')}
-  $('dlg').showModal()}
-$('add').onclick=()=>open();$('cancel').onclick=()=>$('dlg').close();
-$('form').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target)),p=parsePrice(d.price),fail=t=>{$('err').textContent=t;$('err').hidden=false};
-  for(const k in d)d[k]=d[k].trim();
-  if(!d.title)return fail('Escribe un título.');
-  if(!(p>0))return fail('Escribe un precio válido, por ejemplo 850 o 1.050,50.');
-  d.url=webUrl(d.url);
-  if(d.url&&items.some(i=>i!==editing&&i.url===d.url))return fail('Ese enlace ya está en la lista: edita el anuncio existente.');
-  delete d.price;
-  if(editing){Object.assign(editing,d);setPrice(editing,p)}
-  else items.push({id:crypto.randomUUID(),...d,price:p,status:'live',events:[{t:Date.now(),k:'new',p}]});
-  $('dlg').close();save()};
 $('fil').onchange=$('ord').onchange=render;
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({items},null,2)],{type:'application/json'}));a.download=`next-ks3-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const j=JSON.parse(await f.text()),inc=clean(Array.isArray(j)?j:j.items);
-    // Los anuncios que ya existen (mismo id o enlace) no se tocan
-    const add=inc.filter(n=>!items.some(i=>i.id===n.id||(n.url&&i.url===n.url)));
-    items.push(...add);save();say(`${add.length} importados, ${inc.length-add.length} ya estaban`)}
-  catch{say('Ese archivo no tiene el formato correcto')}};
 load().then(render);render();
 </script>
 </body>
