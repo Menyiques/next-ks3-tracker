@@ -122,35 +122,40 @@ function evCls(e){return e.k==='new'?'new':e.k==='price'?(e.p<e.from?'down':'up'
 function gchart(){
   const box=$('gchart');box.replaceChildren();
   const live=items.filter(active);
-  const times=[...new Set(items.flatMap(i=>i.events.filter(e=>e.k!=='status').map(e=>e.t)))].sort((a,b)=>a-b);
-  if(!times.length){box.append(el('p','mut','Aún no hay precios.'));return}
-  const priceAt=(i,t)=>{let p=null;for(const e of i.events){if(e.t<=t&&e.k!=='status')p=e.p}return p};
-  const summ=t=>{const ps=live.map(i=>priceAt(i,t)).filter(p=>p!=null);if(!ps.length)return null;
-    const s=[...ps].sort((a,b)=>a-b),m=s.length>>1;
-    return{t,min:Math.min(...ps),mean:Math.round(ps.reduce((a,b)=>a+b,0)/ps.length),med:s.length%2?s[m]:(s[m-1]+s[m])/2}};
-  const P=times.map(summ).filter(Boolean);
-  const lastT=P.length?P[P.length-1].t:0,now=Date.now();
-  if(lastT<now){const q=summ(now);if(q)P.push(q)}
-  if(!P.length)return;
-  const t0=P[0].t,t1=Math.max(P[P.length-1].t,t0+1);
-  const all=P.flatMap(p=>[p.min,p.mean,p.med]),lo=Math.min(...all),hi=Math.max(...all);
+  if(!live.length){box.append(el('p','mut','Aún no hay anuncios a la venta.'));return}
+  const cols=['#d8232a','#e67e22','#b8860b','#1f9d4c','#16a085','#1b9fd8','#1f5fbf','#7b5cff','#b3126b','#8e44ad'];
+  const now=Date.now();
+  const series=live.map((i,ix)=>{
+    const pts=i.events.filter(e=>e.k!=='status').map(e=>[e.t,e.p]);
+    if(!pts.length)pts.push([now,i.price]);
+    if(pts[pts.length-1][0]<now)pts.push([now,i.price]);
+    return{i,pts,color:cols[ix%cols.length]}});
+  const allT=series.flatMap(s=>s.pts.map(p=>p[0])),allP=series.flatMap(s=>s.pts.map(p=>p[1]));
+  const t0=Math.min(...allT),t1=Math.max(now,t0+1),lo=Math.min(...allP),hi=Math.max(...allP);
   const X=t=>44+(t-t0)/(t1-t0)*740,Y=p=>12+(hi-p)/(hi-lo||1)*104;
   const ns='http://www.w3.org/2000/svg',s=document.createElementNS(ns,'svg');
   s.setAttribute('viewBox','0 0 800 150');s.setAttribute('role','img');
-  s.setAttribute('aria-label','Evolución del precio mínimo, medio y mediano de todos los Next KS3');
-  const mk=(key,color)=>{const d=P.map((p,i)=>(i?'L':'M')+X(p.t).toFixed(1)+' '+Y(p[key]).toFixed(1)).join(' ');
+  s.setAttribute('aria-label','Evolución del precio de cada anuncio');
+  for(const se of series){
+    const d=se.pts.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join(' ');
     const path=document.createElementNS(ns,'path');
-    for(const[k,v]of Object.entries({d,fill:'none',stroke:color,'stroke-width':2}))path.setAttribute(k,v);s.append(path);
-    for(const p of P){const c=document.createElementNS(ns,'circle');
-      c.setAttribute('cx',X(p.t));c.setAttribute('cy',Y(p[key]));c.setAttribute('r',3.5);c.setAttribute('fill',color);s.append(c)}};
-  mk('min','var(--ok)');mk('med','var(--info)');mk('mean','var(--acc)');
+    for(const[k,v]of Object.entries({d,fill:'none',stroke:se.color,'stroke-width':2}))path.setAttribute(k,v);s.append(path);
+    for(const p of se.pts){const c=document.createElementNS(ns,'circle');
+      c.setAttribute('cx',X(p[0]));c.setAttribute('cy',Y(p[1]));c.setAttribute('r',3.5);c.setAttribute('fill',se.color);s.append(c)}}
   const tx=(x,y,t,anchor)=>{const e=document.createElementNS(ns,'text');
     e.setAttribute('x',x);e.setAttribute('y',y);e.setAttribute('font-size','11');
     e.style.fill='var(--mut)';if(anchor)e.setAttribute('text-anchor',anchor);e.textContent=t;s.append(e)};
   tx(2,16,eur(hi));tx(2,120,eur(lo));tx(44,146,fecha(t0));tx(784,146,fecha(t1),'end');
   box.append(s);
-  const c=P[P.length-1];
-  box.append(el('p','mut','Mínimo (verde) · Mediana (azul) · Medio (rosa) — hoy: mínimo '+eur(c.min)+', mediana '+eur(c.med)+', medio '+eur(c.mean)));}
+  const lg=el('div','mut');
+  lg.style.cssText='display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem';
+  for(const se of series){
+    const sp=el('span');
+    const dot=el('span');dot.style.cssText='display:inline-block;width:14px;height:3px;background:'+se.color+';vertical-align:middle;margin-right:4px';
+    sp.append(dot);
+    sp.append(document.createTextNode(se.i.title+' ('+se.i.seller+') · '+eur(se.i.price)));
+    lg.append(sp)}
+  box.append(lg);}
 function render(){
   const on=items.filter(active),pr=on.map(i=>i.price),med=pr.length?median(pr):0,sold=items.filter(i=>i.status==='sold');
   $('stats').replaceChildren(...[['A la venta',on.length],['Mínimo',pr.length?eur(Math.min(...pr)):'–'],['Medio',pr.length?eur(Math.round(pr.reduce((a,b)=>a+b,0)/pr.length)):'–'],['Vendidos',sold.length],['Medio vendidos',sold.length?eur(Math.round(sold.reduce((a,i)=>a+i.price,0)/sold.length)):'–']]
