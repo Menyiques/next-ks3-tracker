@@ -92,7 +92,7 @@ function clean(a){ // valida datos importados o guardados
     let ev=(Array.isArray(o.events)?o.events:[]).filter(e=>e&&Number.isFinite(e.t)&&(e.k==='new'||e.k==='price'||e.k==='status'))
       .map(e=>({t:e.t,k:e.k,...(e.k==='status'?{s:ST[e.s]?e.s:'live'}:{p:Number(e.p)||price}),...(e.k==='price'?{from:Number(e.from)||price}:{})}));
     if(!ev.length)ev=[{t:Date.now(),k:'new',p:price}];
-    return{id:str(o.id,60)||crypto.randomUUID(),title:str(o.title,150),price,seller:str(o.seller,80),city:str(o.city,80),url:webUrl(o.url),notes:str(o.notes,300),status:ST[o.status]?o.status:'live',views:Number.isFinite(Number(o.views))?Math.round(Number(o.views)):null,events:ev.sort((x,y)=>x.t-y.t)}})}
+    return{id:str(o.id,60)||crypto.randomUUID(),title:str(o.title,150),price,seller:str(o.seller,80),city:str(o.city,80),url:webUrl(o.url),notes:str(o.notes,300),status:ST[o.status]?o.status:'live',views:Number.isFinite(Number(o.views))?Math.round(Number(o.views)):null,viewsPrev:Number.isFinite(Number(o.viewsPrev))?Math.round(Number(o.viewsPrev)):null,events:ev.sort((x,y)=>x.t-y.t)}})}
 async function load(){
   try{const r=localStorage.getItem(KEY);if(r)items=clean(JSON.parse(r).items)}catch{say('No se han podido leer los datos guardados')}
   try{
@@ -161,7 +161,8 @@ function render(){
     if(u){const a=el('a','',i.title);a.href=u;a.target='_blank';a.rel='noopener';h.append(a)}else h.textContent=i.title;
     top.append(h,el('div','price',eur(i.price)));c.append(top);
     const days=Math.max(0,Math.floor(((active(i)?Date.now():last(i))-i.events[0].t)/DAY));
-    c.append(el('p','mut',[i.seller&&'Vendedor: '+i.seller,i.city,`Desde ${fecha(i.events[0].t)} · ${days} ${days===1?'día':'días'} en seguimiento`,i.views!=null&&i.views+' visitas'].filter(Boolean).join(' · ')));
+    const vd=i.views!=null&&i.viewsPrev!=null?i.views-i.viewsPrev:null;
+    c.append(el('p','mut',[i.seller&&'Vendedor: '+i.seller,i.city,`Desde ${fecha(i.events[0].t)} · ${days} ${days===1?'día':'días'} en seguimiento`,i.views!=null&&i.views+' visitas'+(vd?` (${vd>0?'+':''}${vd})`:'')].filter(Boolean).join(' · ')));
     if(i.notes)c.append(el('p','mut',i.notes));
     const tag=(t,k)=>c.append(el('span','tag '+k,t));
     if(i.status!=='live')tag(ST[i.status]+' el '+fecha(last(i)),i.status==='sold'?'bad':'');
