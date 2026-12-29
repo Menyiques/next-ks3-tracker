@@ -45,7 +45,8 @@ dialog form{display:grid;gap:10px}dialog h2{margin:0}
 <div class="stripe"></div>
 <header>
 <h1>Next KS3 Tracker</h1>
-<p class="mut">Seguimiento manual de anuncios del ZX Spectrum Next KS3. Los datos se guardan solo en este navegador.</p>
+<p class="mut">Seguimiento de anuncios del ZX Spectrum Next KS3 en Wallapop. La lista se actualiza cada día desde el repositorio; tus marcas (reservado, vendido, retirado) se guardan en este navegador.</p>
+<p class="mut" id="upd"></p>
 </header>
 <main>
 <div class="row">
@@ -104,7 +105,16 @@ function clean(a){ // valida datos importados o guardados
       .map(e=>({t:e.t,k:e.k,...(e.k==='status'?{s:ST[e.s]?e.s:'live'}:{p:Number(e.p)||price}),...(e.k==='price'?{from:Number(e.from)||price}:{})}));
     if(!ev.length)ev=[{t:Date.now(),k:'new',p:price}];
     return{id:str(o.id,60)||crypto.randomUUID(),title:str(o.title,150),price,seller:str(o.seller,80),city:str(o.city,80),url:webUrl(o.url),notes:str(o.notes,300),status:ST[o.status]?o.status:'live',events:ev.sort((x,y)=>x.t-y.t)}})}
-function load(){try{const r=localStorage.getItem(KEY);if(r)items=clean(JSON.parse(r).items)}catch{say('No se han podido leer los datos guardados')}}
+async function load(){
+  try{const r=localStorage.getItem(KEY);if(r)items=clean(JSON.parse(r).items)}catch{say('No se han podido leer los datos guardados')}
+  try{
+    const res=await fetch('data.json',{cache:'no-store'});if(!res.ok)return;
+    const j=await res.json(),repo=clean(j.items),local=new Map(items.map(i=>[i.id,i]));
+    items=repo.map(n=>{const o=local.get(n.id);return o?{...n,status:n.status==='live'?o.status:n.status}:n});
+    for(const o of local.values())if(!repo.some(n=>n.id===o.id))items.push(o);
+    if(j.updated)$('upd').textContent='Lista actualizada: '+new Date(j.updated).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    try{localStorage.setItem(KEY,JSON.stringify({items}))}catch{}
+  }catch{}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({items}))}catch{say('El navegador no deja guardar: exporta una copia')}render()}
 function setPrice(i,p){if(p===i.price)return;i.events.push({t:Date.now(),k:'price',from:i.price,p});i.price=p}
 function setStatus(i,s){if(s===i.status)return;i.status=s;i.events.push({t:Date.now(),k:'status',s})}
@@ -175,7 +185,7 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
     const add=inc.filter(n=>!items.some(i=>i.id===n.id||(n.url&&i.url===n.url)));
     items.push(...add);save();say(`${add.length} importados, ${inc.length-add.length} ya estaban`)}
   catch{say('Ese archivo no tiene el formato correcto')}};
-load();render();
+load().then(render);render();
 </script>
 </body>
 </html>
