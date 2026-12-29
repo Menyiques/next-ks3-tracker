@@ -147,15 +147,7 @@ function gchart(){
     e.style.fill='var(--mut)';if(anchor)e.setAttribute('text-anchor',anchor);e.textContent=t;s.append(e)};
   tx(2,16,eur(hi));tx(2,120,eur(lo));tx(44,146,fecha(t0));tx(784,146,fecha(t1),'end');
   box.append(s);
-  const lg=el('div','mut');
-  lg.style.cssText='display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.9rem';
-  for(const se of series){
-    const sp=el('span');
-    const dot=el('span');dot.style.cssText='display:inline-block;width:14px;height:3px;background:'+se.color+';vertical-align:middle;margin-right:4px';
-    sp.append(dot);
-    sp.append(document.createTextNode(se.i.title+' ('+se.i.seller+') · '+eur(se.i.price)));
-    lg.append(sp)}
-  box.append(lg);}
+}
 function render(){
   const on=items.filter(active),pr=on.map(i=>i.price),med=pr.length?median(pr):0,sold=items.filter(i=>i.status==='sold');
   $('stats').replaceChildren(...[['A la venta',on.length],['Mínimo',pr.length?eur(Math.min(...pr)):'–'],['Medio',pr.length?eur(Math.round(pr.reduce((a,b)=>a+b,0)/pr.length)):'–'],['Vendidos',sold.length],['Medio vendidos',sold.length?eur(Math.round(sold.reduce((a,i)=>a+i.price,0)/sold.length)):'–']]
