@@ -161,7 +161,7 @@ function render(){
     if(u){const a=el('a','',i.title);a.href=u;a.target='_blank';a.rel='noopener';h.append(a)}else h.textContent=i.title;
     top.append(h,el('div','price',eur(i.price)));c.append(top);
     const days=Math.max(0,Math.floor(((active(i)?Date.now():last(i))-i.events[0].t)/DAY));
-    c.append(el('p','mut',[i.seller&&'Vendedor: '+i.seller,i.city,`Desde ${fecha(i.events[0].t)} · ${days} ${days===1?'día':'días'} en seguimiento`].filter(Boolean).join(' · ')));
+    c.append(el('p','mut',[i.seller&&'Vendedor: '+i.seller,i.city,`Desde ${fecha(i.events[0].t)} · ${days} ${days===1?'día':'días'} en seguimiento`,i.views!=null&&i.views+' visitas'].filter(Boolean).join(' · ')));
     if(i.notes)c.append(el('p','mut',i.notes));
     const tag=(t,k)=>c.append(el('span','tag '+k,t));
     if(i.status!=='live')tag(ST[i.status]+' el '+fecha(last(i)),i.status==='sold'?'bad':'');
