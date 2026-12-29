@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,san
 main,header{max-width:900px;margin:auto;padding:16px}
 header{padding-bottom:0}
 h1{margin:0;font-size:1.6rem}h2{font-size:1.1rem;margin:26px 0 10px}
-p{margin:4px 0}.mut{color:var(--mut);font-size:.9rem}
+p{margin:4px 0}.mut{color:var(--mut);font-size:.9rem}.visits{color:var(--mut);font-size:.9rem}.visits img{vertical-align:middle}
 a{color:var(--info)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 button,.btn{font:inherit;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
@@ -46,6 +46,7 @@ dialog form{display:grid;gap:10px}dialog h2{margin:0}
 <header>
 <h1>Next KS3 Tracker</h1>
 <p class="mut">Seguimiento de anuncios del ZX Spectrum Next KS3 en Wallapop. La lista se actualiza cada día. Solo lectura.</p>
+<p class="visits">Visitas: <img src="https://hits.sh/menyiques.github.io/next-ks3-tracker.svg?label=Visitas" alt="contador de visitas" onerror="this.style.display='none'"></p>
 <p class="mut" id="upd"></p>
 </header>
 <main>
