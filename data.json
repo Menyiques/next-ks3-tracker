@@ -16,8 +16,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 Accelerated Black. Sin abrir.",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-accelerated-black-sin-abrir-1339286733",
-      "views": 27,
-      "viewsPrev": 26
+      "views": 28,
+      "viewsPrev": 27
     },
     {
       "city": "Córdoba",
@@ -35,8 +35,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 Accelerated Negra",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-accelerated-negra-1327414958",
-      "views": 423,
-      "viewsPrev": 422
+      "views": 424,
+      "viewsPrev": 423
     },
     {
       "city": "Toledo",
@@ -54,8 +54,8 @@
       "status": "live",
       "title": "Ordenador ZX Spectrum Next KS3",
       "url": "https://es.wallapop.com/item/ordenador-zx-spectrum-next-ks3-1330398163",
-      "views": 128,
-      "viewsPrev": 127
+      "views": 129,
+      "viewsPrev": 128
     },
     {
       "city": "Castilleja de Guzmán",
@@ -73,8 +73,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 Magenta Acelerado",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-magenta-acelerado-1339349414",
-      "views": 17,
-      "viewsPrev": 16
+      "views": 19,
+      "viewsPrev": 17
     },
     {
       "city": "Valencia",
@@ -92,8 +92,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 PRECINTADO",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-1326360891",
-      "views": 252,
-      "viewsPrev": 251
+      "views": 254,
+      "viewsPrev": 252
     },
     {
       "city": "Bilbao",
@@ -111,8 +111,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 Accelerated",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-accelerated-1328258129",
-      "views": 139,
-      "viewsPrev": 138
+      "views": 141,
+      "viewsPrev": 139
     },
     {
       "city": "Castellar del Vallès",
@@ -126,16 +126,21 @@
           "k": "status",
           "s": "gone",
           "t": 1798614000
+        },
+        {
+          "k": "status",
+          "s": "live",
+          "t": 1798614000000
         }
       ],
       "id": "wallapop-1327310562",
       "notes": "Nuevo. Solo venta en persona. Versión accelerated, campaña issue 3 / Kickstarter 3.",
       "price": 1050,
       "seller": "Victor L.",
-      "status": "gone",
+      "status": "live",
       "title": "ZX Spectrum Next Personal Computer issue 3",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-personal-computer-1327310562",
-      "views": 76,
+      "views": 77,
       "viewsPrev": 76
     },
     {
@@ -154,8 +159,8 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3 Edición Magenta",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-ks3-edicion-magenta-1326331621",
-      "views": 182,
-      "viewsPrev": 181
+      "views": 183,
+      "viewsPrev": 182
     },
     {
       "city": "Mutxamel",
@@ -173,8 +178,8 @@
       "status": "live",
       "title": "ZX Spectrum Next MAGENTA ACELERADO PRECINTADO",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-magenta-acelerado-precintado-1326417593",
-      "views": 214,
-      "viewsPrev": 213
+      "views": 215,
+      "viewsPrev": 214
     },
     {
       "city": "Dos Hermanas",
@@ -192,8 +197,8 @@
       "status": "live",
       "title": "Spectrum Next KS3",
       "url": "https://es.wallapop.com/item/spectrum-next-ks3-1326303283",
-      "views": 133,
-      "viewsPrev": 132
+      "views": 134,
+      "viewsPrev": 133
     },
     {
       "city": "Mutxamel",
@@ -211,8 +216,8 @@
       "status": "live",
       "title": "ZX Spectrum Next Magenta Acelerado PRECINTADO KS3",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-magenta-acelerado-precintado-ks3-1333481068",
-      "views": 82,
-      "viewsPrev": 81
+      "views": 83,
+      "viewsPrev": 82
     },
     {
       "city": "Madrid",
@@ -230,9 +235,9 @@
       "status": "live",
       "title": "ZX Spectrum Next KS3",
       "url": "https://es.wallapop.com/item/zx-spectrum-next-k3-1328230227",
-      "views": 189,
-      "viewsPrev": 188
+      "views": 191,
+      "viewsPrev": 189
     }
   ],
-  "updated": "2026-12-30T07:00:00+01:00"
+  "updated": "2026-12-30T08:00:00+01:00"
 }
