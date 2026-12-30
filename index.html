@@ -90,7 +90,7 @@ function clean(a){ // valida datos importados o guardados
     const str=(v,n)=>typeof v==='string'?v.slice(0,n):'';
     const price=Number(o.price);if(!str(o.title,150)||!(price>0))throw Error('anuncio');
     let ev=(Array.isArray(o.events)?o.events:[]).filter(e=>e&&Number.isFinite(e.t)&&(e.k==='new'||e.k==='price'||e.k==='status'))
-      .map(e=>({t:e.t,k:e.k,...(e.k==='status'?{s:ST[e.s]?e.s:'live'}:{p:Number(e.p)||price}),...(e.k==='price'?{from:Number(e.from)||price}:{})}));
+      .map(e=>({t:e.t<1e12?e.t*1000:e.t,k:e.k,...(e.k==='status'?{s:ST[e.s]?e.s:'live'}:{p:Number(e.p)||price}),...(e.k==='price'?{from:Number(e.from)||price}:{})}));
     if(!ev.length)ev=[{t:Date.now(),k:'new',p:price}];
     return{id:str(o.id,60)||crypto.randomUUID(),title:str(o.title,150),price,seller:str(o.seller,80),city:str(o.city,80),url:webUrl(o.url),notes:str(o.notes,300),status:ST[o.status]?o.status:'live',views:Number.isFinite(Number(o.views))?Math.round(Number(o.views)):null,viewsPrev:Number.isFinite(Number(o.viewsPrev))?Math.round(Number(o.viewsPrev)):null,events:ev.sort((x,y)=>x.t-y.t)}})}
 async function load(){
